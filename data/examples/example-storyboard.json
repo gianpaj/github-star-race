@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Repository Showcase",
+    "fps": 30,
+    "width": 1280,
+    "height": 720,
+    "durationInFrames": 1140,
+    "createdAt": "2026-11-30T10:02:41.717Z"
+  },
+  "theme": {
+    "id": "slate-coral",
+    "background": "#0f1419",
+    "backgroundAlt": "#1a2332",
+    "foreground": "#f4f1ea",
+    "muted": "#9aa5b5",
+    "accent": "#e85d4c",
+    "accentSecondary": "#3d9cf0",
+    "barTrack": "#2a3544",
+    "fontFamily": "Georgia, 'Times New Roman', serif",
+    "fontFamilyMono": "Menlo, Monaco, 'Courier New', monospace"
+  },
+  "scenes": [
+    {
+      "type": "intro",
+      "id": "intro",
+      "durationInFrames": 120,
+      "props": {
+        "title": "Repository Showcase",
+        "subtitle": "Comparing 5 open-source projects",
+        "repoNames": [
+          "react/react",
+          "vercel/next.js",
+          "vuejs/core",
+          "sveltejs/svelte",
+          "angular/angular"
+        ]
+      }
+    },
+    {
+      "type": "repo-card",
+      "id": "repo-0",
+      "durationInFrames": 120,
+      "props": {
+        "index": 0,
+        "total": 5,
+        "fullName": "react/react",
+        "description": "The library for web and native user interfaces.",
+        "stars": 252958,
+        "forks": 51899,
+        "openIssues": 1649,
+        "topLanguage": "JavaScript",
+        "recentCommits": 153,
+        "contributorCount": 2028,
+        "topics": [
+          "declarative",
+          "frontend",
+          "javascript",
+          "library",
+          "react"
+        ]
+      }
+    },
+    {
+      "type": "repo-card",
+      "id": "repo-1",
+      "durationInFrames": 120,
+      "props": {
+        "index": 1,
+        "total": 5,
+        "fullName": "vercel/next.js",
+        "description": "The React Framework",
+        "stars": 143845,
+        "forks": 32654,
+        "openIssues": 4156,
+        "topLanguage": "JavaScript",
+        "recentCommits": 1588,
+        "contributorCount": 4196,
+        "topics": [
+          "blog",
+          "browser",
+          "compiler",
+          "components",
+          "hybrid"
+        ]
+      }
+    },
+    {
+      "type": "repo-card",
+      "id": "repo-2",
+      "durationInFrames": 120,
+      "props": {
+        "index": 2,
+        "total": 5,
+        "fullName": "vuejs/core",
+        "description": "🖖 Vue.js is a progressive, incrementally-adoptable JavaScript framework for building UI on the web.",
+        "stars": 55154,
+        "forks": 9311,
+        "openIssues": 989,
+        "topLanguage": "TypeScript",
+        "recentCommits": 142,
+        "contributorCount": 675,
+        "topics": []
+      }
+    },
+    {
+      "type": "repo-card",
+      "id": "repo-3",
+      "durationInFrames": 120,
+      "props": {
+        "index": 3,
+        "total": 5,
+        "fullName": "sveltejs/svelte",
+        "description": "web development for the rest of us",
+        "stars": 90007,
+        "forks": 5988,
+        "openIssues": 1078,
+        "topLanguage": "JavaScript",
+        "recentCommits": 166,
+        "contributorCount": 1011,
+        "topics": [
+          "compiler",
+          "template",
+          "ui"
+        ]
+      }
+    },
+    {
+      "type": "repo-card",
+      "id": "repo-4",
+      "durationInFrames": 120,
+      "props": {
+        "index": 4,
+        "total": 5,
+        "fullName": "angular/angular",
+        "description": "Deliver web apps with confidence 🚀",
+        "stars": 101613,
+        "forks": 28063,
+        "openIssues": 984,
+        "topLanguage": "TypeScript",
+        "recentCommits": 1188,
+        "contributorCount": 2715,
+        "topics": [
+          "angular",
+          "javascript",
+          "pwa",
+          "typescript",
+          "web"
+        ]
+      }
+    },
+    {
+      "type": "comparison",
+      "id": "compare-stars",
+      "durationInFrames": 150,
+      "props": {
+        "title": "Stars",
+        "metric": "stars",
+        "bars": [
+          {
+            "label": "react",
+            "value": 252958,
+            "displayValue": "253.0k",
+            "normalized": 1
+          },
+          {
+            "label": "next.js",
+            "value": 143845,
+            "displayValue": "143.8k",
+            "normalized": 0.5686517129325817
+          },
+          {
+            "label": "core",
+            "value": 55154,
+            "displayValue": "55.2k",
+            "normalized": 0.21803619573209782
+          },
+          {
+            "label": "svelte",
+            "value": 90007,
+            "displayValue": "90.0k",
+            "normalized": 0.3558179618750939
+          },
+          {
+            "label": "angular",
+            "value": 101613,
+            "displayValue": "101.6k",
+            "normalized": 0.4016990962926652
+          }
+        ]
+      }
+    },
+    {
+      "type": "comparison",
+      "id": "compare-activity",
+      "durationInFrames": 150,
+      "props": {
+        "title": "Recent commits (≈3 months)",
+        "metric": "activity",
+        "bars": [
+          {
+            "label": "react",
+            "value": 153,
+            "displayValue": "153",
+            "normalized": 0.09634760705289673
+          },
+          {
+            "label": "next.js",
+            "value": 1588,
+            "displayValue": "1.6k",
+            "normalized": 1
+          },
+          {
+            "label": "core",
+            "value": 142,
+            "displayValue": "142",
+            "normalized": 0.08942065491183879
+          },
+          {
+            "label": "svelte",
+            "value": 166,
+            "displayValue": "166",
+            "normalized": 0.10453400503778337
+          },
+          {
+            "label": "angular",
+            "value": 1188,
+            "displayValue": "1.2k",
+            "normalized": 0.7481108312342569
+          }
+        ]
+      }
+    },
+    {
+      "type": "outro",
+      "id": "outro",
+      "durationInFrames": 120,
+      "props": {
+        "title": "Thanks for watching",
+        "summaryLines": [
+          "Most stars: react/react",
+          "Most active: vercel/next.js",
+          "Combined stars: 643.6k"
+        ],
+        "repoCount": 5
+      }
+    }
+  ]
+}

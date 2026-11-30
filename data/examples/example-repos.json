@@ -1,0 +1,366 @@
+[
+  {
+    "owner": "react",
+    "name": "react",
+    "fullName": "react/react",
+    "url": "https://github.com/react/react",
+    "description": "The library for web and native user interfaces.",
+    "topics": [
+      "declarative",
+      "frontend",
+      "javascript",
+      "library",
+      "react",
+      "ui"
+    ],
+    "stars": 252958,
+    "forks": 51899,
+    "openIssues": 1649,
+    "watchers": 252958,
+    "primaryLanguage": "JavaScript",
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 5526542,
+        "percent": 48.436787208333044
+      },
+      {
+        "name": "Rust",
+        "bytes": 3026505,
+        "percent": 26.525479887777202
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 2609748,
+        "percent": 22.87285766458895
+      },
+      {
+        "name": "HTML",
+        "bytes": 116611,
+        "percent": 1.022024657218008
+      },
+      {
+        "name": "CSS",
+        "bytes": 95930,
+        "percent": 0.8407682411344
+      },
+      {
+        "name": "CoffeeScript",
+        "bytes": 18688,
+        "percent": 0.16378898040570902
+      },
+      {
+        "name": "Shell",
+        "bytes": 15779,
+        "percent": 0.1382933605426842
+      }
+    ],
+    "createdAt": "2013-05-24T16:15:54Z",
+    "updatedAt": "2026-11-30T09:36:56Z",
+    "pushedAt": "2026-11-26T17:11:03Z",
+    "recentCommitCount": 153,
+    "contributorCount": 2028,
+    "license": "MIT",
+    "fetchedAt": "2026-11-30T10:02:33.320Z"
+  },
+  {
+    "owner": "vercel",
+    "name": "next.js",
+    "fullName": "vercel/next.js",
+    "url": "https://github.com/vercel/next.js",
+    "description": "The React Framework",
+    "topics": [
+      "blog",
+      "browser",
+      "compiler",
+      "components",
+      "hybrid",
+      "nextjs",
+      "node",
+      "react",
+      "server-rendering",
+      "ssg",
+      "static",
+      "static-site-generator",
+      "universal",
+      "vercel"
+    ],
+    "stars": 143845,
+    "forks": 32654,
+    "openIssues": 4156,
+    "watchers": 143845,
+    "primaryLanguage": "JavaScript",
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 40697136,
+        "percent": 46.63834270915941
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 30713406,
+        "percent": 35.197129222890595
+      },
+      {
+        "name": "Rust",
+        "bytes": 14374709,
+        "percent": 16.473213365344385
+      },
+      {
+        "name": "MDX",
+        "bytes": 653049,
+        "percent": 0.7483849248722034
+      },
+      {
+        "name": "CSS",
+        "bytes": 590797,
+        "percent": 0.6770450126402814
+      },
+      {
+        "name": "Go",
+        "bytes": 155156,
+        "percent": 0.17780658327854662
+      },
+      {
+        "name": "Shell",
+        "bytes": 42021,
+        "percent": 0.04815547214382819
+      },
+      {
+        "name": "Python",
+        "bytes": 11530,
+        "percent": 0.013213217053814499
+      },
+      {
+        "name": "SCSS",
+        "bytes": 8421,
+        "percent": 0.009650346991341882
+      },
+      {
+        "name": "Dockerfile",
+        "bytes": 7240,
+        "percent": 0.008296937681666694
+      },
+      {
+        "name": "C++",
+        "bytes": 3172,
+        "percent": 0.003635067172133529
+      },
+      {
+        "name": "HTML",
+        "bytes": 2594,
+        "percent": 0.002972687340641354
+      },
+      {
+        "name": "Batchfile",
+        "bytes": 579,
+        "percent": 0.0006635258173598088
+      },
+      {
+        "name": "WebAssembly",
+        "bytes": 497,
+        "percent": 0.0005695549762138601
+      },
+      {
+        "name": "Assembly",
+        "bytes": 375,
+        "percent": 0.0004297447003625704
+      },
+      {
+        "name": "Sass",
+        "bytes": 322,
+        "percent": 0.00036900744937799383
+      },
+      {
+        "name": "Pug",
+        "bytes": 49,
+        "percent": 0.00005615330751404254
+      },
+      {
+        "name": "C",
+        "bytes": 32,
+        "percent": 0.000036671547764272676
+      },
+      {
+        "name": "Pawn",
+        "bytes": 26,
+        "percent": 0.000029795632558471547
+      }
+    ],
+    "createdAt": "2016-10-05T23:32:51Z",
+    "updatedAt": "2026-11-30T09:55:32Z",
+    "pushedAt": "2026-11-30T09:34:02Z",
+    "recentCommitCount": 1588,
+    "contributorCount": 4196,
+    "license": "MIT",
+    "fetchedAt": "2026-11-30T10:02:34.317Z"
+  },
+  {
+    "owner": "vuejs",
+    "name": "core",
+    "fullName": "vuejs/core",
+    "url": "https://github.com/vuejs/core",
+    "description": "🖖 Vue.js is a progressive, incrementally-adoptable JavaScript framework for building UI on the web.",
+    "topics": [],
+    "stars": 55154,
+    "forks": 9311,
+    "openIssues": 989,
+    "watchers": 55154,
+    "primaryLanguage": "TypeScript",
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 4781352,
+        "percent": 96.99848213927072
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 75134,
+        "percent": 1.5242307943552298
+      },
+      {
+        "name": "HTML",
+        "bytes": 51019,
+        "percent": 1.035013853877199
+      },
+      {
+        "name": "Vue",
+        "bytes": 20432,
+        "percent": 0.41450054023832156
+      },
+      {
+        "name": "CSS",
+        "bytes": 1369,
+        "percent": 0.027772672258528888
+      }
+    ],
+    "createdAt": "2018-06-12T13:49:36Z",
+    "updatedAt": "2026-11-30T08:38:25Z",
+    "pushedAt": "2026-11-30T08:39:47Z",
+    "recentCommitCount": 142,
+    "contributorCount": 675,
+    "license": "MIT",
+    "fetchedAt": "2026-11-30T10:02:36.933Z"
+  },
+  {
+    "owner": "sveltejs",
+    "name": "svelte",
+    "fullName": "sveltejs/svelte",
+    "url": "https://github.com/sveltejs/svelte",
+    "description": "web development for the rest of us",
+    "topics": [
+      "compiler",
+      "template",
+      "ui"
+    ],
+    "stars": 90007,
+    "forks": 5988,
+    "openIssues": 1078,
+    "watchers": 90007,
+    "primaryLanguage": "JavaScript",
+    "languages": [
+      {
+        "name": "JavaScript",
+        "bytes": 4071474,
+        "percent": 69.65140034166441
+      },
+      {
+        "name": "Svelte",
+        "bytes": 1356121,
+        "percent": 23.199393311301577
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 319557,
+        "percent": 5.466716117794503
+      },
+      {
+        "name": "CSS",
+        "bytes": 55754,
+        "percent": 0.9537931900459533
+      },
+      {
+        "name": "HTML",
+        "bytes": 42596,
+        "percent": 0.7286970391935543
+      }
+    ],
+    "createdAt": "2016-11-20T18:13:05Z",
+    "updatedAt": "2026-11-30T09:53:49Z",
+    "pushedAt": "2026-11-30T09:31:33Z",
+    "recentCommitCount": 166,
+    "contributorCount": 1011,
+    "license": "MIT",
+    "fetchedAt": "2026-11-30T10:02:39.821Z"
+  },
+  {
+    "owner": "angular",
+    "name": "angular",
+    "fullName": "angular/angular",
+    "url": "https://github.com/angular/angular",
+    "description": "Deliver web apps with confidence 🚀",
+    "topics": [
+      "angular",
+      "javascript",
+      "pwa",
+      "typescript",
+      "web",
+      "web-framework",
+      "web-performance"
+    ],
+    "stars": 101613,
+    "forks": 28063,
+    "openIssues": 984,
+    "watchers": 101613,
+    "primaryLanguage": "TypeScript",
+    "languages": [
+      {
+        "name": "TypeScript",
+        "bytes": 36724714,
+        "percent": 77.29620830152798
+      },
+      {
+        "name": "JavaScript",
+        "bytes": 4987247,
+        "percent": 10.496889995199705
+      },
+      {
+        "name": "Rust",
+        "bytes": 3467389,
+        "percent": 7.2979743942029565
+      },
+      {
+        "name": "HTML",
+        "bytes": 819067,
+        "percent": 1.7239282910387708
+      },
+      {
+        "name": "Starlark",
+        "bytes": 782347,
+        "percent": 1.646642004511608
+      },
+      {
+        "name": "CSS",
+        "bytes": 416659,
+        "percent": 0.8769615157440396
+      },
+      {
+        "name": "SCSS",
+        "bytes": 298669,
+        "percent": 0.6286224921236707
+      },
+      {
+        "name": "Shell",
+        "bytes": 15571,
+        "percent": 0.032773005651265036
+      }
+    ],
+    "createdAt": "2014-09-18T16:12:01Z",
+    "updatedAt": "2026-11-30T09:36:18Z",
+    "pushedAt": "2026-11-25T18:43:02Z",
+    "recentCommitCount": 1188,
+    "contributorCount": 2715,
+    "license": "MIT",
+    "fetchedAt": "2026-11-30T10:02:41.708Z"
+  }
+]
