@@ -13,7 +13,7 @@ import { StoryboardBuilder } from "../src/lib/storyboard/builder";
 import { VideoRenderer } from "../src/lib/video/renderer";
 
 const REFS: RepoRef[] = [
-  { owner: "facebook", repo: "react" },
+  { owner: "react", repo: "react" },
   { owner: "vercel", repo: "next.js" },
   { owner: "vuejs", repo: "core" },
   { owner: "sveltejs", repo: "svelte" },
