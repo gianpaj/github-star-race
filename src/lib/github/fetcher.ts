@@ -1,3 +1,4 @@
+import path from "node:path";
 import { Octokit } from "@octokit/rest";
 import {
   DEFAULT_CACHE_TTL_SECONDS,
@@ -5,6 +6,7 @@ import {
   repoCacheKey,
   type CacheStore,
 } from "./cache";
+import { fetchStarHistory } from "./star-history";
 import type {
   FetchOutcome,
   LanguageShare,
@@ -14,18 +16,25 @@ import type {
 
 const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
 
+export interface FetchOptions {
+  /** When set, also fetch `/stargazers/history` for the given months. */
+  historyMonths?: number;
+}
+
 export interface DataFetcherOptions {
   token?: string;
   cache?: CacheStore;
   cacheTtlSeconds?: number;
   /** Injected for tests. */
   octokit?: Octokit;
+  diskCacheDir?: string;
 }
 
 export class DataFetcher {
   private octokit: Octokit;
   private cache: CacheStore;
   private cacheTtlSeconds: number;
+  private diskCacheDir: string;
 
   constructor(options: DataFetcherOptions = {}) {
     this.octokit =
@@ -36,25 +45,38 @@ export class DataFetcher {
       });
     this.cache = options.cache ?? getCache();
     this.cacheTtlSeconds = options.cacheTtlSeconds ?? DEFAULT_CACHE_TTL_SECONDS;
+    this.diskCacheDir =
+      options.diskCacheDir ?? path.join(process.cwd(), "data", "cache");
   }
 
-  async fetchMany(refs: RepoRef[]): Promise<FetchOutcome[]> {
+  async fetchMany(
+    refs: RepoRef[],
+    options: FetchOptions = {},
+  ): Promise<FetchOutcome[]> {
     const results: FetchOutcome[] = [];
     for (const ref of refs) {
-      results.push(await this.fetchOne(ref));
+      results.push(await this.fetchOne(ref, options));
     }
     return results;
   }
 
-  async fetchOne(ref: RepoRef): Promise<FetchOutcome> {
-    const key = repoCacheKey(ref.owner, ref.repo);
+  async fetchOne(
+    ref: RepoRef,
+    options: FetchOptions = {},
+  ): Promise<FetchOutcome> {
+    const key = repoCacheKey(ref.owner, ref.repo, {
+      historyMonths: options.historyMonths,
+    });
     const cached = await this.cache.get(key);
     if (cached) {
-      return { ok: true, data: cached };
+      // Cache hit only valid if history requirement matches.
+      if (!options.historyMonths || cached.starHistory) {
+        return { ok: true, data: cached };
+      }
     }
 
     try {
-      const data = await this.loadRepo(ref);
+      const data = await this.loadRepo(ref, options);
       await this.cache.set(key, data, this.cacheTtlSeconds);
       return { ok: true, data };
     } catch (err) {
@@ -62,7 +84,10 @@ export class DataFetcher {
     }
   }
 
-  private async loadRepo(ref: RepoRef): Promise<RepoData> {
+  private async loadRepo(
+    ref: RepoRef,
+    options: FetchOptions,
+  ): Promise<RepoData> {
     const { data: repo } = await this.octokit.repos.get({
       owner: ref.owner,
       repo: ref.repo,
@@ -76,11 +101,18 @@ export class DataFetcher {
       throw error;
     }
 
-    const [languages, recentCommitCount, contributorCount] = await Promise.all([
-      this.fetchLanguages(ref),
-      this.fetchRecentCommitCount(ref),
-      this.fetchContributorCount(ref),
-    ]);
+    const [languages, recentCommitCount, contributorCount, starHistory] =
+      await Promise.all([
+        this.fetchLanguages(ref),
+        this.fetchRecentCommitCount(ref),
+        this.fetchContributorCount(ref),
+        options.historyMonths && options.historyMonths > 0
+          ? fetchStarHistory(this.octokit, ref, {
+              months: options.historyMonths,
+              diskCacheDir: this.diskCacheDir,
+            })
+          : Promise.resolve(undefined),
+      ]);
 
     const totalBytes = languages.reduce((sum, l) => sum + l.bytes, 0);
     const languageShares: LanguageShare[] = languages
@@ -110,6 +142,7 @@ export class DataFetcher {
       contributorCount,
       license: repo.license?.spdx_id ?? repo.license?.name ?? null,
       fetchedAt: new Date().toISOString(),
+      starHistory,
     };
   }
 
@@ -126,10 +159,6 @@ export class DataFetcher {
     }));
   }
 
-  /**
-   * Counts commits since ~3 months ago. Caps at 100 pages × 100 = 10k for safety;
-   * uses Link header last page when available on first request.
-   */
   private async fetchRecentCommitCount(ref: RepoRef): Promise<number> {
     const since = new Date(Date.now() - THREE_MONTHS_MS).toISOString();
     try {
@@ -207,7 +236,8 @@ export class DataFetcher {
         ok: false,
         ref,
         reason: "rate_limited",
-        message: "GitHub API rate limit exceeded. Set GITHUB_TOKEN to increase limits.",
+        message:
+          "GitHub API rate limit exceeded. Set GITHUB_TOKEN to increase limits.",
       };
     }
     if (status === 403) {

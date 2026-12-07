@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { JobStatusView } from "@/components/JobStatus";
-import { RepoForm } from "@/components/RepoForm";
+import { RepoForm, type RepoFormSubmit } from "@/components/RepoForm";
 import { VideoResult } from "@/components/VideoResult";
 
 interface JobPoll {
@@ -50,10 +50,7 @@ export default function Home() {
     [stopPolling],
   );
 
-  async function handleSubmit(
-    repos: string[],
-    resolution: "720p" | "1080p",
-  ) {
+  async function handleSubmit(input: RepoFormSubmit) {
     setSubmitError(null);
     setBusy(true);
     setJob(null);
@@ -63,7 +60,7 @@ export default function Home() {
       const res = await fetch("/api/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ repos, resolution }),
+        body: JSON.stringify(input),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -106,8 +103,9 @@ export default function Home() {
             Compare GitHub repos as video
           </h1>
           <p className="mt-3 max-w-xl text-base text-slate-400">
-            Paste 2–10 public repositories. We fetch metrics, build a storyboard,
-            and render a downloadable MP4 showcase.
+            Paste 2–10 public repositories. Default mode is a classic star-growth
+            bar chart race over the last N months; full multi-scene showcase is
+            still available.
           </p>
         </header>
 

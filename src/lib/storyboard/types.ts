@@ -78,11 +78,45 @@ export interface OutroScene {
   };
 }
 
+/** Horizontal bar race: stars over a shared time window. */
+export interface StarRaceScene {
+  type: "star-race";
+  id: string;
+  durationInFrames: number;
+  props: {
+    title: string;
+    subtitle: string;
+    months: number;
+    windowStart: string;
+    windowEnd: string;
+    /** `total` = cumulative stars; `gained` = stars added since window start. */
+    metric: "total" | "gained";
+    /**
+     * `fixed-final-max` — bar width / final max (stable axis; default).
+     * `dynamic-max` — bar width / max among repos at the current time.
+     */
+    scaleMode: "fixed-final-max" | "dynamic-max";
+    scaleMax: number;
+    timeline: Array<{ t: string; label: string }>;
+    series: Array<{
+      id: string;
+      label: string;
+      owner: string;
+      /** GitHub avatar URL (org/user). */
+      avatarUrl: string;
+      colorIndex: number;
+      /** Values at each timeline index; gaps carry the last value forward. */
+      values: number[];
+    }>;
+  };
+}
+
 export type StoryboardScene =
   | IntroScene
   | RepoCardScene
   | ComparisonScene
-  | OutroScene;
+  | OutroScene
+  | StarRaceScene;
 
 export interface StoryboardMeta {
   title: string;

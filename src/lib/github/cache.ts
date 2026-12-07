@@ -37,8 +37,16 @@ export class InMemoryCache implements CacheStore {
   }
 }
 
-export function repoCacheKey(owner: string, repo: string): string {
-  return `repo:${owner.toLowerCase()}/${repo.toLowerCase()}`;
+export function repoCacheKey(
+  owner: string,
+  repo: string,
+  options?: { historyMonths?: number },
+): string {
+  const base = `repo:${owner.toLowerCase()}/${repo.toLowerCase()}`;
+  if (options?.historyMonths && options.historyMonths > 0) {
+    return `${base}:history:${options.historyMonths}m`;
+  }
+  return base;
 }
 
 /** Default TTL: 1 hour. */

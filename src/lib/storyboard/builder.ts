@@ -1,4 +1,5 @@
 import type { AnalysisResult } from "../analyzer/analyze";
+import type { StarRaceAnalysis } from "../analyzer/star-race";
 import {
   DEFAULT_THEME,
   STORYBOARD_VERSION,
@@ -17,6 +18,15 @@ export interface StoryboardOptions {
   introSeconds?: number;
   comparisonSeconds?: number;
   outroSeconds?: number;
+}
+
+export interface StarRaceStoryboardOptions {
+  theme?: StoryboardTheme;
+  fps?: number;
+  width?: number;
+  height?: number;
+  /** Total length of the race scene in seconds (default 24). */
+  durationSeconds?: number;
 }
 
 function formatCount(n: number): string {
@@ -139,6 +149,71 @@ export class StoryboardBuilder {
       },
       theme,
       scenes,
+    };
+  }
+
+  /** Single-scene storyboard: star-growth race only. */
+  buildStarRace(
+    race: StarRaceAnalysis,
+    options: StarRaceStoryboardOptions = {},
+  ): Storyboard {
+    const fps = options.fps ?? 30;
+    const width = options.width ?? 1920;
+    const height = options.height ?? 1080;
+    const theme = options.theme ?? DEFAULT_THEME;
+    const durationInFrames = Math.round((options.durationSeconds ?? 24) * fps);
+
+    const startLabel = new Date(race.windowStart).toLocaleString("en-US", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const endLabel = new Date(race.windowEnd).toLocaleString("en-US", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+
+    const isGained = race.metric === "gained";
+    const scene: StoryboardScene = {
+      type: "star-race",
+      id: "star-race",
+      durationInFrames,
+      props: {
+        title: isGained
+          ? "Stars gained over the window"
+          : "Front-end frameworks by GitHub stars",
+        subtitle: `${startLabel} → ${endLabel}`,
+        months: race.months,
+        windowStart: race.windowStart,
+        windowEnd: race.windowEnd,
+        metric: race.metric,
+        scaleMode: race.scaleMode,
+        scaleMax: race.scaleMax,
+        timeline: race.timeline,
+        series: race.series.map((s, i) => ({
+          id: s.fullName,
+          label: s.name,
+          owner: s.owner,
+          avatarUrl: `https://github.com/${s.owner}.png?size=128`,
+          colorIndex: i,
+          values: s.values,
+        })),
+      },
+    };
+
+    return {
+      version: STORYBOARD_VERSION,
+      meta: {
+        title: isGained ? "Star Gains Race" : "Star Growth Race",
+        fps,
+        width,
+        height,
+        durationInFrames,
+        createdAt: new Date().toISOString(),
+      },
+      theme,
+      scenes: [scene],
     };
   }
 }

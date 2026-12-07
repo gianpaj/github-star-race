@@ -5,6 +5,7 @@ import { ComparisonSceneView } from "./scenes/Comparison";
 import { IntroSceneView } from "./scenes/Intro";
 import { OutroSceneView } from "./scenes/Outro";
 import { RepoCardSceneView } from "./scenes/RepoCard";
+import { StarRaceSceneView } from "./scenes/StarRace";
 
 export interface ShowcaseProps {
   storyboard: Storyboard;
@@ -39,6 +40,11 @@ export const Showcase: React.FC<ShowcaseProps> = ({ storyboard }) => {
           case "outro":
             content = (
               <OutroSceneView scene={scene} theme={storyboard.theme} />
+            );
+            break;
+          case "star-race":
+            content = (
+              <StarRaceSceneView scene={scene} theme={storyboard.theme} />
             );
             break;
           default: {

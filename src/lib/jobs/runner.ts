@@ -1,6 +1,7 @@
 import path from "node:path";
 import { v4 as uuidv4 } from "uuid";
 import { RepoAnalyzer } from "../analyzer/analyze";
+import { buildStarRaceAnalysis } from "../analyzer/star-race";
 import { DataFetcher } from "../github/fetcher";
 import {
   parseRepoList,
@@ -22,6 +23,12 @@ function resolutionSize(resolution: "720p" | "1080p"): {
     : { width: 1280, height: 720 };
 }
 
+function clampMonths(months: number | undefined): number {
+  const n = months ?? 6;
+  if (!Number.isFinite(n)) return 6;
+  return Math.min(24, Math.max(1, Math.round(n)));
+}
+
 export async function enqueueJob(input: CreateJobInput): Promise<VideoJob> {
   const { refs, errors } = parseRepoList(input.repos);
   const countError = validateRepoCount(refs.length);
@@ -34,7 +41,11 @@ export async function enqueueJob(input: CreateJobInput): Promise<VideoJob> {
     throw new JobValidationError(messages.join("; "), messages);
   }
 
-  const resolution = input.resolution ?? "720p";
+  const mode = input.mode ?? "star-race";
+  const resolution =
+    input.resolution ?? (mode === "star-race" ? "1080p" : "720p");
+  const months = clampMonths(input.months);
+  const metric = input.metric === "gained" ? "gained" : "total";
   const id = uuidv4();
   const now = new Date().toISOString();
   const job: VideoJob = {
@@ -46,11 +57,13 @@ export async function enqueueJob(input: CreateJobInput): Promise<VideoJob> {
     createdAt: now,
     updatedAt: now,
     resolution,
+    mode,
+    months,
+    metric,
   };
 
   await getJobStore().create(job);
 
-  // Fire-and-forget background pipeline (fine for single-process v1).
   void runJob(id).catch(async (err) => {
     await getJobStore().update(id, {
       status: "failed",
@@ -82,11 +95,16 @@ export async function runJob(id: string): Promise<void> {
   await store.update(id, {
     status: "fetching",
     progress: 5,
-    message: "Fetching repository data from GitHub…",
+    message:
+      job.mode === "star-race"
+        ? `Fetching repos + ${job.months}-month star history…`
+        : "Fetching repository data from GitHub…",
   });
 
   const fetcher = new DataFetcher();
-  const outcomes = await fetcher.fetchMany(job.refs);
+  const outcomes = await fetcher.fetchMany(job.refs, {
+    historyMonths: job.mode === "star-race" ? job.months : undefined,
+  });
   const failures = outcomes.filter((o) => !o.ok);
   const successes = outcomes.filter((o) => o.ok);
 
@@ -114,12 +132,25 @@ export async function runJob(id: string): Promise<void> {
         : `Analyzing ${successes.length} repositories…`,
   });
 
-  const analyzer = new RepoAnalyzer();
-  const analysis = analyzer.analyze(successes.map((s) => s.data));
-
+  const repos = successes.map((s) => s.data);
   const { width, height } = resolutionSize(job.resolution);
   const builder = new StoryboardBuilder();
-  const storyboard = builder.build(analysis, { width, height, fps: 30 });
+
+  const storyboard =
+    job.mode === "star-race"
+      ? builder.buildStarRace(
+          buildStarRaceAnalysis(repos, {
+            months: job.months,
+            scaleMode: "fixed-final-max",
+            metric: job.metric,
+          }),
+          { width, height, fps: 30, durationSeconds: 22 },
+        )
+      : builder.build(new RepoAnalyzer().analyze(repos), {
+          width,
+          height,
+          fps: 30,
+        });
 
   await store.update(id, {
     status: "rendering",
