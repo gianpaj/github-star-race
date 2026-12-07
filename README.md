@@ -1,86 +1,105 @@
-# Repo Showcase Video
+# GitHub Star Race
 
-Generate an MP4 from 2–10 public GitHub repositories. **Default mode** is a classic **star-growth bar chart race** (horizontal bars, sorted longest→shortest, smooth overtakes, ticking date). A multi-scene “full showcase” mode is still available.
+Paste **2–10 GitHub repository URLs** and get an **MP4 bar chart race** of their stars over the last **N months** — in the style of [Reochart’s bar chart race](https://www.reochart.com/bar-chart-race-generator).
 
-## Quick start
+Horizontal bars grow left to right as a playhead sweeps from (by default) six months ago to today. Bars stay sorted longest → shortest, so when one repo catches another the rows glide past each other. Export a downloadable video; no manual editing, no AI video generation.
 
-```bash
-npm install
-cp .env.example .env.local   # optional but recommended
-npm run dev                  # http://127.0.0.1:3847
-```
+<p align="center">
+  <img src="docs/demo/star-race-total.gif" alt="Star race demo: Next.js, Svelte, Vite, and vinext over six months" width="720" />
+</p>
 
-### Environment variables
+<p align="center">
+  <a href="docs/demo/star-race-total.mp4"><strong>Download MP4 (total stars)</strong></a>
+  ·
+  <a href="docs/demo/star-race-gained.mp4"><strong>Download MP4 (stars gained)</strong></a>
+</p>
 
-| Variable | Required | Description |
-|---|---|---|
-| `GITHUB_TOKEN` | No (recommended) | Raises GitHub REST rate limits (≈5,000/hr vs 60/hr). Public repos only. |
-| `REMOTION_BROWSER_EXECUTABLE` | No | Chrome/Chromium path if auto-detect fails. Defaults to `/usr/bin/google-chrome` on Linux. |
+## Demo
 
-### Scripts
+Four front-end projects over the last six months (ending Dec 2026):
 
-| Command | Purpose |
+| Repo | Approx. totals |
 |---|---|
-| `npm run dev` | Next.js app on port **3847** |
-| `npm test` | Unit tests (URL parse, analyzer, storyboard, star-race bucketing) |
-| `npm run render:star-race` | **Main deliverable** — 4-repo race, total + gained MP4s @ 1080p |
-| `npm run render:example` | Legacy multi-scene showcase example |
-| `npm run remotion:studio` | Remotion Studio |
+| [vercel/next.js](https://github.com/vercel/next.js) | ~144k ★ |
+| [sveltejs/svelte](https://github.com/sveltejs/svelte) | ~90k ★ |
+| [vitejs/vite](https://github.com/vitejs/vite) | ~84.5k ★ |
+| [cloudflare/vinext](https://github.com/cloudflare/vinext) | ~9.5k ★ (created 2026-02-24) |
 
-## Star growth race (main feature)
+**Total stars** (classic cumulative race) — 1080p, 22s:
 
-One scene: a Reochart-style bar chart race over a configurable lookback (default **6 months** → today).
+[![Star race — total stars](docs/demo/poster-total.png)](docs/demo/star-race-total.mp4)
 
-- Horizontal bars, one per repo, **always sorted longest → shortest**; rows glide when one overtakes another.
-- Playhead sweeps the window; bar lengths and counts **interpolate** between daily samples.
-- Large period label (e.g. `Jun 2026`) ticks like a clock.
-- Repo name + GitHub avatar, live count at the bar tip, stable color per repo.
-- Missing gaps **carry the last value forward**; repos created mid-window start at 0 until creation.
+**Stars gained in the window** (better for overtakes when baselines differ) — 1080p, 22s:
 
-### Metrics
+[![Star race — stars gained](docs/demo/poster-gained.png)](docs/demo/star-race-gained.mp4)
 
-| Metric | Storyboard / API | Behavior |
-|---|---|---|
-| `total` (default) | `metric: "total"` | Classic cumulative star totals |
-| `gained` | `metric: "gained"` | Stars added since window start (better for overtakes when baselines differ a lot) |
+UI:
 
-Scale mode is also on the storyboard (`fixed-final-max` default vs `dynamic-max`) so the axis strategy can be swapped later without touching fetch/analyze.
+![Repo form UI](docs/demo/ui-form.png)
 
-### Main example render
+Regenerate locally:
 
 ```bash
 npm run render:star-race
 ```
 
-Repos: `sveltejs/svelte`, `vercel/next.js`, `cloudflare/vinext`, `vitejs/vite`  
-Window: last **6 months** · Duration: **~22 s** · Resolution: **1920×1080**
+## Features
 
-Outputs:
+- **Bar chart race** — sorted bars, smooth overtakes, ticking month label, avatars, live counts
+- **2–10 repos** — `owner/repo` or full `github.com` URLs
+- **Lookback window** — default 6 months, configurable in the form and storyboard
+- **Metrics** — `total` (cumulative stars) or `gained` (stars added since window start)
+- **Scale modes** — `fixed-final-max` (default) or `dynamic-max` on the storyboard
+- **Full showcase mode** — optional multi-scene comparison video (intro / cards / charts / outro)
+- **Job pipeline** — queued → fetching → analyzing → rendering → done, with download link
 
-- `data/examples/star-race-total.mp4`
-- `data/examples/star-race-gained.mp4`
-
-`cloudflare/vinext` was created **2026-02-24**, so it only contributes stars after that date (pre-creation samples stay at 0). Absolute totals are dominated by next.js; the **gained** render is where ranking changes are easier to see.
-
-## Architecture
+## How it works
 
 ```
-DataFetcher → RepoAnalyzer / star-race bucketing → StoryboardBuilder → VideoRenderer
+DataFetcher → RepoAnalyzer → StoryboardBuilder → VideoRenderer
 ```
 
-| Layer | Location | Role |
-|---|---|---|
-| **DataFetcher** | `src/lib/github/` | Repo metadata + **star history** via `GET /repos/{owner}/{repo}/stargazers/history` (weekly + daily increments). Disk cache under `data/cache/`. |
-| **Star-race analyzer** | `src/lib/analyzer/star-race.ts` | Daily buckets, window anchoring, `total` / `gained` series |
-| **StoryboardBuilder** | `src/lib/storyboard/` | Versioned JSON; `buildStarRace()` emits a single `star-race` scene |
-| **VideoRenderer** | `src/lib/video/` + `src/remotion/scenes/StarRace.tsx` | Consumes storyboard only |
+1. **DataFetcher** (`src/lib/github/`) — Octokit + GitHub’s privacy-safe [`/repos/{owner}/{repo}/stargazers/history`](https://docs.github.com/en/rest/activity/starring) API (weekly buckets with daily increments). Avoids the old stargazer-list **40k pagination cap**.
+2. **RepoAnalyzer** (`src/lib/analyzer/star-race.ts`) — buckets history onto a shared daily timeline; anchors the end to live `stargazers_count`; builds `total` or `gained` series.
+3. **StoryboardBuilder** (`src/lib/storyboard/`) — emits a versioned JSON storyboard (single `star-race` scene, or the full showcase). Theme, metric, and scale live here so design can change without rewriting fetch/render.
+4. **VideoRenderer** (`src/lib/video/` + Remotion) — renders the storyboard to H.264 MP4.
 
-Full showcase still uses `intro` → `repo-card` → `comparison` → `outro`.
+## Quick start
 
-### Jobs API
+```bash
+git clone https://github.com/gianpaj/github-star-race.git
+cd github-star-race
+npm install
+cp .env.example .env.local
+```
+
+Edit `.env.local`:
+
+```bash
+# Recommended — raises GitHub API rate limits (~5,000/hr vs 60/hr)
+GITHUB_TOKEN=ghp_your_token_here
+```
+
+```bash
+npm run dev                 # http://127.0.0.1:3847
+npm run render:star-race    # write docs/demo-style MP4s under data/examples/
+npm test
+```
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Next.js UI on port **3847** |
+| `npm run render:star-race` | Fetch history + render total & gained 1080p races |
+| `npm run render:example` | Legacy multi-scene showcase example |
+| `npm test` | Unit tests |
+| `npm run remotion:studio` | Remotion Studio |
+
+## API
 
 ```http
 POST /api/jobs
+Content-Type: application/json
+
 {
   "repos": ["sveltejs/svelte", "vercel/next.js", "cloudflare/vinext", "vitejs/vite"],
   "mode": "star-race",
@@ -90,46 +109,36 @@ POST /api/jobs
 }
 ```
 
-`mode`: `star-race` (default) | `showcase`  
-Poll `GET /api/jobs/:id` · download `GET /api/videos/:id`
+- `mode`: `star-race` (default) \| `showcase`
+- `metric`: `total` \| `gained`
+- Poll `GET /api/jobs/:id` · download `GET /api/videos/:id`
 
-## Star history accuracy & limits
-
-GitHub’s privacy-safe history endpoint returns **weekly** buckets (with a **daily** breakdown), newest first. We paginate backward until the lookback window is covered (a 6-month window is typically **one page** of 30 weeks).
-
-| Topic | Detail |
-|---|---|
-| **Why not list stargazers?** | `GET …/stargazers` with `starred_at` caps at ~**40k** stars (page 400) and returns oldest-first—useless for recent windows on large repos. |
-| **Accuracy** | Daily increments from the history API, anchored so the final sample equals live `stargazers_count`. Window start ≈ `current − sum(gains in window)`. |
-| **Large repos** | Cost scales with **repo age / weeks fetched**, not star count—next.js and svelte are fine. |
-| **Young repos** | History only exists after creation (e.g. vinext). |
-| **Caching** | In-memory (`CacheStore`) + optional JSON under `data/cache/` and `data/examples/`. |
-| **Rate limits** | Unauthenticated REST is 60/hr—set `GITHUB_TOKEN` for heavier use. |
-
-## Remotion license note
-
-**Remotion requires a company license for some commercial uses.** See [remotion.dev/license](https://www.remotion.dev/docs/license).
-
-## Folder map
+## Project structure
 
 ```
 src/
-  app/                 # Next.js UI + API
-  components/          # Form / status / player
+  app/                  # Next.js UI + API routes
+  components/           # Form, status, video player
   lib/
-    github/            # parse, fetch, star-history, cache
-    analyzer/          # showcase analyzer + star-race bucketing
-    storyboard/        # versioned scenes including star-race
-    jobs/              # queue + runner
-    video/             # Remotion renderer
-  remotion/scenes/     # StarRace + showcase scenes
+    github/             # URL parse, Octokit fetch, star history, cache
+    analyzer/           # Showcase metrics + star-race bucketing
+    storyboard/         # Versioned storyboard types + builders
+    jobs/               # Background job store + runner
+    video/              # Remotion bundler/renderer
+  remotion/             # Composition + scene views (StarRace, …)
+docs/demo/              # Demo GIF, posters, MP4s, UI screenshot
 scripts/render-star-race.ts
 tests/
-data/examples/         # example MP4s + frames
 ```
 
-## Known limitations
+## Limitations
 
-- Public repos only; in-memory jobs; local video files.
-- Visual design is intentionally simple; swap via storyboard `theme` + Remotion scenes.
-- Rendering is CPU-heavy in-process.
+- **Public repos only** (v1).
+- Star history accuracy follows GitHub’s weekly/daily history API; the final frame is anchored to the live star count. Young repos (e.g. vinext) have zeros before their creation date.
+- Unauthenticated GitHub REST is easy to rate-limit — set `GITHUB_TOKEN`.
+- Jobs and rendered files are local / in-memory (fine for single-process dev).
+- **[Remotion](https://www.remotion.dev/docs/license)** may require a company license for some commercial uses.
+
+## License
+
+[MIT](./LICENSE) © Gianfranco Palumbo

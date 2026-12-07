@@ -1,7 +1,17 @@
 {
-  "name": "repo-showcase-video",
+  "name": "github-star-race",
   "version": "0.1.0",
   "private": true,
+  "description": "Paste 2–10 GitHub repo URLs and get an MP4 bar chart race of their stars over time.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gianpaj/github-star-race.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gianpaj/github-star-race/issues"
+  },
+  "homepage": "https://github.com/gianpaj/github-star-race#readme",
   "scripts": {
     "dev": "next dev --turbopack -p 3847",
     "build": "next build",
